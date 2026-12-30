@@ -1,5 +1,5 @@
 import type {SPSConversionResponse, SPSSalesOrder} from "chums-types/edi";
-import type {ExistingPurchaseOrder, ExistingPurchaseOrderResponse, SalesOrderImportResponse} from "../appTypes";
+import type {ExistingPurchaseOrder, SalesOrderImportResponse} from "../appTypes";
 import {fetchJSON} from "@chumsinc/ui-utils";
 import {isExistingPO} from "../typeUtils";
 
@@ -67,16 +67,16 @@ export async function fetchExistingPurchaseOrder({ARDivisionNo, CustomerNo, Cust
         if (!ARDivisionNo || !CustomerNo) {
             return null;
         }
-        const url = '/node-sage/api/CHI/salesorder/:ARDivisionNo-:CustomerNo/po/:CustomerPONo'
-            .replace(':ARDivisionNo', encodeURIComponent(ARDivisionNo))
-            .replace(':CustomerNo', encodeURIComponent(CustomerNo))
-            .replace(':CustomerPONo', encodeURIComponent(CustomerPONo));
-        const res = await fetchJSON<ExistingPurchaseOrderResponse>(url, {
-            credentials: "same-origin",
+        const params = new URLSearchParams();
+        params.set('customerPONo', CustomerPONo);
+        const customerSlug = `${ARDivisionNo}-${CustomerNo}`;
+        const url = `/api/v2/sales/search/:customerSlug/sales-order.json?${params.toString()}`
+            .replace(':customerSlug', encodeURIComponent(customerSlug));
+        const orders = await fetchJSON<ExistingPurchaseOrder[]>(url, {
             cache: 'no-cache'
         });
-        if (isExistingPO(res?.SalesOrder ?? null)) {
-            return res?.SalesOrder ?? null;
+        if (isExistingPO(orders?.[0] ?? null)) {
+            return orders?.[0] ?? null;
         }
         return null;
     } catch (err: unknown) {
@@ -89,9 +89,9 @@ export async function fetchExistingPurchaseOrder({ARDivisionNo, CustomerNo, Cust
     }
 }
 
-export async function postImportToSage(salesOrder: SPSSalesOrder): Promise<SalesOrderImportResponse|null> {
+export async function postImportToSage(salesOrder: SPSSalesOrder): Promise<SalesOrderImportResponse | null> {
     try {
-        const url = '/sage/api/sps-import.php';
+        const url = '/sagep/api/sps-import.php';
         return await fetchJSON<SalesOrderImportResponse>(url, {method: 'POST', body: JSON.stringify(salesOrder)});
     } catch (err: unknown) {
         if (err instanceof Error) {
