@@ -79,6 +79,19 @@ export async function fetchExistingPurchaseOrder({ARDivisionNo, CustomerNo, Cust
             return res?.SalesOrder ?? null;
         }
         return null;
+        // const params = new URLSearchParams();
+        // params.set('customerPONo', CustomerPONo);
+        // const customerSlug = `${ARDivisionNo}-${CustomerNo}`;
+        // const url =
+        // const url = `/api/v2/sales/search/:customerSlug/sales-order.json?${params.toString()}`
+        //     .replace(':customerSlug', encodeURIComponent(customerSlug));
+        // const orders = await fetchJSON<ExistingPurchaseOrder[]>(url, {
+        //     cache: 'no-cache'
+        // });
+        // if (isExistingPO(orders?.[0] ?? null)) {
+        //     return orders?.[0] ?? null;
+        // }
+        // return null;
     } catch (err: unknown) {
         if (err instanceof Error) {
             console.debug("getExistingSalesOrder()", err.message);
@@ -89,8 +102,9 @@ export async function fetchExistingPurchaseOrder({ARDivisionNo, CustomerNo, Cust
     }
 }
 
-export async function postImportToSage(salesOrder: SPSSalesOrder): Promise<SalesOrderImportResponse|null> {
+export async function postImportToSage(salesOrder: SPSSalesOrder): Promise<SalesOrderImportResponse | null> {
     try {
+        // const url = '/sagep/api/sps-import.php';
         const url = '/sage/api/sps-import.php';
         return await fetchJSON<SalesOrderImportResponse>(url, {method: 'POST', body: JSON.stringify(salesOrder)});
     } catch (err: unknown) {

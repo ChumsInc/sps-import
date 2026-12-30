@@ -29,6 +29,10 @@ const serverConfig = defineConfig({
                 target: 'http://localhost:8081',
                 changeOrigin: true,
             },
+            '/sagep': {
+                target: 'http://localhost:8081',
+                changeOrigin: true,
+            },
             '/api/user/v2/cookie-consent.png': {
                 target: 'https://intranet.chums.com/api/user/v2/cookie-consent.png',
                 changeOrigin: true,

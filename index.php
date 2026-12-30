@@ -11,6 +11,7 @@ $ui = new WebUI2([
     'title' => 'SPS EDI Order Import',
     'bodyClassName' => 'container-fluid',
     'requiredRoles' => [Groups::CS],
+    'description' => 'Sage 100 2026'
 ]);
 $ui->addCSS('public/css/styles.css', CSSOptions::parse(['useTimestampVersion' => true]))
     ->addViteManifest()
